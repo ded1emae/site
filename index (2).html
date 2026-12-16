@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кофейня «Мокко» — свежая обжарка на Петроградской</title>
+    <style>
+        /* ===== Переменные оформления (DRY: цвета, тени и радиусы заданы один раз) ===== */
+        :root {
+            --bg: #faf6f0;
+            --panel: #ffffff;
+            --cream: #f3ead9;
+            --choco: #6f4e37;
+            --choco-dark: #4a3526;
+            --caramel: #c68b4e;
+            --text: #2e2620;
+            --muted: #8a7a6a;
+            --border: #e0d3bf;
+            --radius: 18px;
+            --shadow: 0 6px 18px rgba(74, 53, 38, 0.07);
+            --shadow-hover: 0 14px 28px rgba(74, 53, 38, 0.13);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        section { padding: 76px 0; }
+
+        .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+        h2 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 34px;
+            color: var(--choco-dark);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: var(--muted);
+            max-width: 560px;
+            margin: 0 auto 44px;
+        }
+
+        /* ===== Кнопки ===== */
+        .btn {
+            display: inline-block;
+            padding: 12px 26px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--choco);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--choco-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(111, 78, 55, 0.28);
+        }
+
+        .btn-light {
+            background: var(--cream);
+            color: var(--choco-dark);
+        }
+
+        .btn-light:hover { transform: translateY(-3px); }
+
+        /* ===== Базовая карточка (DRY: одна основа вместо четырёх копий стилей) ===== */
+        .card {
+            background: var(--panel);
+            border-radius: var(--radius);
+            padding: 26px 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-cream { background: var(--cream); box-shadow: none; }
+
+        .card-hover { transition: transform 0.3s, box-shadow 0.3s; }
+
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* ===== Поля ввода (DRY: один стиль для брони и бонусной карты) ===== */
+        .input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .input:focus { outline: none; border-color: var(--caramel); }
+
+        /* ===== Уведомления (DRY: общий блок для формы брони и бонусов) ===== */
+        .notice {
+            display: none;
+            margin-top: 12px;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14.5px;
+            background: #e8f3e4;
+            border: 1px solid #b7dcae;
+            color: #2e5d2a;
+        }
+
+        .notice.show { display: block; }
+
+        .notice.error {
+            background: #f8e7e7;
+            border-color: #dfb7b7;
+            color: #8a2e2e;
+        }
+
+        /* ===== Шапка ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(250, 246, 240, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #eadfd0;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--choco-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .logo .cup {
+            width: 36px; height: 36px;
+            background: var(--cream);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-links { display: flex; gap: 24px; list-style: none; }
+
+        .nav-links a {
+            color: var(--choco);
+            text-decoration: none;
+            font-size: 15px;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 2px;
+            transition: border-color 0.3s;
+        }
+
+        .nav-links a:hover { border-color: var(--caramel); }
+
+        /* ===== Главный экран ===== */
+        .hero {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(198, 139, 78, 0.16), transparent 45%),
+                radial-gradient(circle at 10% 90%, rgba(111, 78, 55, 0.10), transparent 40%);
+            text-align: center;
+            padding: 100px 0 80px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--cream);
+            color: var(--choco);
+            border-radius: 999px;
+            padding: 7px 18px;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-family: Georgia, serif;
+            font-size: 48px;
+            line-height: 1.15;
+            max-width: 780px;
+            margin: 0 auto 18px;
+            color: var(--choco-dark);
+        }
+
+        .hero h1 em { color: var(--caramel); font-style: normal; }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 620px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-strip {
+            display: flex;
+            justify-content: center;
+            gap: 38px;
+            margin-top: 56px;
+            flex-wrap: wrap;
+            color: var(--choco);
+            font-size: 14.5px;
+        }
+
+        .hero-strip span { display: flex; align-items: center; gap: 8px; }
+
+        /* ===== О кофейне ===== */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        .about-text p { color: var(--muted); margin-bottom: 14px; }
+
+        .about-text p b { color: var(--choco-dark); }
+
+        .about-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .about-card { text-align: center; }
+
+        .about-card .emoji { font-size: 32px; }
+
+        .about-card b {
+            display: block;
+            margin: 10px 0 4px;
+            font-family: Georgia, serif;
+            font-size: 17px;
+            color: var(--choco-dark);
+        }
+
+        .about-card span { color: var(--muted); font-size: 13.5px; }
+
+        /* ===== Меню ===== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .menu-card { position: relative; }
+
+        .menu-cat {
+            display: inline-block;
+            background: var(--cream);
+            color: var(--choco);
+            font-size: 11.5px;
+            border-radius: 999px;
+            padding: 3px 12px;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-card .cup-ico {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            background: var(--cream);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            margin-bottom: 14px;
+        }
+
+        .menu-card b {
+            display: block;
+            font-family: Georgia, serif;
+            font-size: 18px;
+            color: var(--choco-dark);
+            margin-bottom: 5px;
+        }
+
+        .menu-card p { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+
+        .price {
+            font-family: Georgia, serif;
+            font-size: 19px;
+            color: var(--caramel);
+            font-weight: 700;
+        }
+
+        .menu-card.hidden { display: none; }
+
+        /* ===== Фильтр меню по категориям ===== */
+        .menu-filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 34px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 9px 22px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            color: var(--choco);
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        .filter-btn:hover { border-color: var(--caramel); }
+
+        .filter-btn.active {
+            background: var(--choco);
+            border-color: var(--choco);
+            color: #fff;
+        }
+
+        /* ===== Бонусная программа ===== */
+        .bonus-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 44px;
+            align-items: start;
+        }
+
+        .bonus-lead { color: var(--muted); }
+
+        .bonus-rules {
+            list-style: none;
+            margin: 18px 0 26px;
+            display: grid;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .bonus-auth { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .bonus-auth .input { flex: 1 1 200px; }
+
+        .bonus-panel {
+            background: var(--panel);
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: var(--shadow);
+        }
+
+        .bonus-balance {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .bonus-value {
+            font-family: Georgia, serif;
+            font-size: 46px;
+            font-weight: 700;
+            color: var(--caramel);
+            line-height: 1.1;
+        }
+
+        .bonus-unit { color: var(--muted); font-size: 14px; }
+
+        .bonus-stat { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+        .bonus-stat b { color: var(--choco-dark); }
+
+        .bonus-ops { display: grid; gap: 16px; margin-top: 20px; }
+
+        .bonus-op label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .bonus-op-row { display: flex; gap: 10px; }
+
+        .bonus-op-row .input { flex: 1; padding: 10px 14px; }
+
+        .bonus-history-label {
+            margin-top: 20px;
+            font-size: 12.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bonus-history {
+            list-style: none;
+            margin-top: 8px;
+            display: grid;
+            gap: 6px;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        .bonus-history li { border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+
+        /* ===== Акции и новости ===== */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .news-card { border-top: 4px solid var(--caramel); }
+
+        .news-card .date {
+            color: var(--caramel);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .news-card b {
+            display: block;
+            font-family: Georgia, serif;
+            font-size: 18px;
+            color: var(--choco-dark);
+            margin: 8px 0 6px;
+        }
+
+        .news-card p { color: var(--muted); font-size: 13.5px; }
+
+        /* ===== Фото ===== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .photo-tile {
+            border-radius: var(--radius);
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-align: center;
+            font-family: Georgia, serif;
+            font-size: 17px;
+            transition: transform 0.3s;
+        }
+
+        .photo-tile:hover { transform: scale(1.03); }
+
+        .photo-tile .ph-emoji { font-size: 34px; }
+
+        .photo-tile small {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 11.5px;
+            opacity: 0.85;
+        }
+
+        .ph-1 { background: linear-gradient(135deg, #6f4e37, #a3764f); }
+        .ph-2 { background: linear-gradient(135deg, #c68b4e, #e2b98a); }
+        .ph-3 { background: linear-gradient(135deg, #4a3526, #7a5a41); }
+        .ph-4 { background: linear-gradient(135deg, #b98a5e, #d9c3a5); }
+        .ph-5 { background: linear-gradient(135deg, #8a6a4b, #c1a184); }
+        .ph-6 { background: linear-gradient(135deg, #5d4433, #93705a); }
+
+        /* ===== Отзывы ===== */
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .review-card .stars { color: var(--caramel); margin-bottom: 12px; }
+
+        .review-card p {
+            font-style: italic;
+            color: var(--choco);
+            margin-bottom: 16px;
+            font-size: 14.5px;
+        }
+
+        .review-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-author .ava {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: var(--choco);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+        }
+
+        .review-author b { display: block; font-size: 14.5px; color: var(--choco-dark); }
+
+        .review-author span { color: var(--muted); font-size: 12.5px; }
+
+        /* ===== Бронирование ===== */
+        .booking {
+            background: linear-gradient(135deg, #f3ead9, #faf6f0);
+            border-radius: 24px;
+            padding: 52px 46px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        .booking h2 { text-align: left; }
+
+        .booking p.lead { color: var(--muted); margin-top: 8px; }
+
+        .form-field { margin-bottom: 12px; }
+
+        /* ===== Контакты ===== */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .contact-card { text-align: center; }
+
+        .contact-card .emoji { font-size: 26px; }
+
+        .contact-card b {
+            display: block;
+            margin: 10px 0 4px;
+            font-family: Georgia, serif;
+            color: var(--choco-dark);
+        }
+
+        .contact-card span, .contact-card a {
+            color: var(--muted);
+            font-size: 13.5px;
+            text-decoration: none;
+        }
+
+        .map-stub {
+            margin-top: 26px;
+            border-radius: var(--radius);
+            background:
+                repeating-linear-gradient(45deg, #f0e6d6 0 18px, #ede2cf 18px 36px);
+            min-height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 14px;
+            border: 1px dashed #d9c8ae;
+        }
+
+        /* ===== Футер ===== */
+        .footer {
+            background: var(--choco-dark);
+            color: #d9c8b8;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 13.5px;
+        }
+
+        .footer a { color: #e8c9a0; text-decoration: none; }
+
+        /* ===== Адаптивность ===== */
+        @media (max-width: 900px) {
+            .menu-grid, .news-grid, .gallery, .reviews { grid-template-columns: 1fr 1fr; }
+            .contacts-grid { grid-template-columns: 1fr 1fr; }
+            .about-grid, .booking, .bonus-box { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 36px; }
+        }
+
+        @media (max-width: 640px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .menu-card { padding: 18px; }
+            .menu-card p { display: block; font-size: 13px; }
+            .news-grid, .gallery, .reviews, .contacts-grid, .about-cards { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 28px; }
+            .hero-strip { gap: 16px; }
+            .header-inner { flex-wrap: wrap; gap: 8px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .nav-links a { font-size: 12px; }
+            .header-inner .btn { font-size: 12px; padding: 9px 16px; }
+            section { padding: 54px 0; }
+            .booking { padding: 34px 22px; }
+            .bonus-panel { padding: 20px; }
+            .bonus-op-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="header-inner container">
+            <a href="#hero" class="logo"><span class="cup">☕</span>Мокко</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#about">О кофейне</a></li>
+                    <li><a href="#menu">Меню</a></li>
+                    <li><a href="#bonus">Бонусы</a></li>
+                    <li><a href="#news">Акции</a></li>
+                    <li><a href="#gallery">Фото</a></li>
+                    <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+            <a href="#booking" class="btn btn-primary">Забронировать столик</a>
+        </div>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <span class="hero-badge">Кофейня на Петроградской · с 2021 года</span>
+            <h1>Кофе, вокруг которого <em>собираются люди</em></h1>
+            <p>Свежая обжарка малых российских ростеров, домашние десерты и тёплый свет
+               в двух минутах от метро «Петроградская».</p>
+            <div class="hero-actions">
+                <a href="#menu" class="btn btn-primary">Смотреть меню</a>
+                <a href="#booking" class="btn btn-light">Забронировать столик</a>
+            </div>
+            <div class="hero-strip">
+                <span>🔥 Обжарка каждую неделю</span>
+                <span>🕐 Пн–Пт с 7:30</span>
+                <span>📍 ул. Ленина, 12</span>
+                <span>🥐 Своя пекарня</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- О кофейне -->
+    <section id="about">
+        <div class="container">
+            <h2>О кофейне</h2>
+            <p class="section-sub">История, концепция и атмосфера</p>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p><b>История.</b> «Мокко» открылась в 2021 году, когда двое друзей-бариста
+                       решили, что их район заслуживает кофе уровня центра — без наценки за вид
+                       на набережную.</p>
+                    <p><b>Концепция.</b> Мы работаем только со спешиалти-зерном малых обжарщиков,
+                       обновляем сорт каждую неделю и варим на воде с выверенной минерализацией.
+                       Десерты печём сами — утром из печи выходят круассаны, вечером баскский
+                       чизкейк.</p>
+                    <p><b>Атмосфера.</b> Тёплый свет, винил на фоне, полки с настольными играми и
+                       розетки у каждого столика у окна — у нас удобно и встретиться с друзьями,
+                       и поработать пару часов.</p>
+                </div>
+                <div class="about-cards">
+                    <div class="about-card card card-hover">
+                        <div class="emoji">☕</div>
+                        <b>Спешиалти-зерно</b>
+                        <span>обжарка не старше 14 дней</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🥐</div>
+                        <b>Своя пекарня</b>
+                        <span>круассаны и чизкейки</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🎧</div>
+                        <b>Винил и игры</b>
+                        <span>полка настольных игр</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🔌</div>
+                        <b>Место для работы</b>
+                        <span>розетки и быстрый Wi-Fi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Меню: карточки и фильтры рендерятся из данных MENU и MENU_CATS -->
+    <section id="menu">
+        <div class="container">
+            <h2>Меню</h2>
+            <p class="section-sub">Короткая карта — всё готовим каждый день</p>
+            <div class="menu-filters" id="menuFilters"></div>
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+    </section>
+
+    <!-- Бонусная программа -->
+    <section id="bonus">
+        <div class="container">
+            <h2>Бонусная программа</h2>
+            <p class="section-sub">Копите бонусы с каждой покупки и платите ими до половины счёта</p>
+            <div class="bonus-box">
+                <div>
+                    <p class="bonus-lead">Называйте номер телефона на кассе — бонусы начисляются
+                       автоматически и суммируются от покупки к покупке.</p>
+                    <ul class="bonus-rules">
+                        <li>💸 <b>10%</b> от суммы каждой покупки возвращается бонусами
+                            (1 бонус = 1 ₽)</li>
+                        <li>🧾 Бонусами можно оплатить до <b>50%</b> следующего заказа</li>
+                        <li>♾️ Бонусы не сгорают: чем чаще заходите, тем больше накопилось</li>
+                    </ul>
+                    <div class="bonus-auth">
+                        <input class="input" type="tel" id="bonusPhone" inputmode="numeric"
+                               placeholder="Номер телефона, например 89121234567">
+                        <button class="btn btn-primary" id="bonusOpenBtn" type="button">Открыть карту</button>
+                    </div>
+                </div>
+                <div class="bonus-panel" id="bonusPanel" hidden>
+                    <div class="bonus-balance">
+                        <span class="bonus-value" id="bonusBalance">0</span>
+                        <span class="bonus-unit" id="bonusUnit">бонусов</span>
+                    </div>
+                    <p class="bonus-stat">Покупок по карте: <b id="bonusPurchases">0</b></p>
+                    <div class="bonus-ops">
+                        <div class="bonus-op">
+                            <label for="buyAmount">Сумма новой покупки, ₽</label>
+                            <div class="bonus-op-row">
+                                <input class="input" type="number" id="buyAmount" min="1" step="10" value="300">
+                                <button class="btn btn-light" id="accrueBtn" type="button">Начислить бонусы</button>
+                            </div>
+                        </div>
+                        <div class="bonus-op">
+                            <label for="redeemAmount">Оплатить бонусами, ₽</label>
+                            <div class="bonus-op-row">
+                                <input class="input" type="number" id="redeemAmount" min="1" step="10" value="100">
+                                <button class="btn btn-light" id="redeemBtn" type="button">Списать бонусы</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notice" id="bonusMsg" role="status"></div>
+                    <p class="bonus-history-label">Последние операции</p>
+                    <ul class="bonus-history" id="bonusHistory"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Акции и новости: карточки рендерятся из данных NEWS -->
+    <section id="news">
+        <div class="container">
+            <h2>Акции и новости</h2>
+            <p class="section-sub">Что происходит в «Мокко» прямо сейчас</p>
+            <div class="news-grid" id="newsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Фото: плитки рендерятся из данных GALLERY -->
+    <section id="gallery">
+        <div class="container">
+            <h2>Фото</h2>
+            <p class="section-sub">Немного атмосферы — фотографии обновятся после профессиональной съёмки</p>
+            <div class="gallery" id="galleryGrid"></div>
+        </div>
+    </section>
+
+    <!-- Отзывы: карточки рендерятся из данных REVIEWS -->
+    <section id="reviews">
+        <div class="container">
+            <h2>Отзывы</h2>
+            <p class="section-sub">Гости о нас — из карт отзывов и мессенджеров</p>
+            <div class="reviews" id="reviewsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Бронирование -->
+    <section id="booking">
+        <div class="container">
+            <div class="booking">
+                <div>
+                    <h2>Забронировать столик</h2>
+                    <p class="lead">Оставьте заявку — перезвоним в течение 15 минут и подтвердим
+                       бронь. Или просто позвоните: <b>+7 (812) 123-45-67</b>.</p>
+                </div>
+                <form id="bookingForm" action="#" method="post">
+                    <div class="form-field">
+                        <input class="input" type="text" name="name" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-field">
+                        <input class="input" type="tel" name="phone" placeholder="Телефон" required>
+                    </div>
+                    <div class="form-field">
+                        <select class="input" name="guests">
+                            <option value="2">2 гостя</option>
+                            <option value="3">3 гостя</option>
+                            <option value="4">4 гостя</option>
+                            <option value="5+">5 и больше</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <input class="input" type="time" name="time" value="19:00" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить заявку</button>
+                    <div class="notice" id="bookingSuccess">
+                        ✅ Спасибо! Заявка принята — мы перезвоним в течение 15 минут
+                        для подтверждения брони.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contacts">
+        <div class="container">
+            <h2>Контакты</h2>
+            <p class="section-sub">Ждём вас каждый день</p>
+            <div class="contacts-grid">
+                <div class="contact-card card">
+                    <div class="emoji">📍</div>
+                    <b>Адрес</b>
+                    <span>Санкт-Петербург,<br>ул. Ленина, 12</span>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">🕐</div>
+                    <b>Часы работы</b>
+                    <span>Пн–Пт 7:30–22:00<br>Сб–Вс 9:00–23:00</span>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">📞</div>
+                    <b>Телефон</b>
+                    <a href="tel:+78121234567">+7 (812) 123-45-67</a>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">💬</div>
+                    <b>Мы в сети</b>
+                    <span>Telegram: @mokko_coffee<br>ВКонтакте: /mokko.spb</span>
+                </div>
+            </div>
+            <div class="map-stub">Здесь будет интерактивная карта (2 минуты от м. «Петроградская»)</div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Кофейня «Мокко» · Санкт-Петербург, ул. Ленина, 12 ·
+               <a href="tel:+78121234567">+7 (812) 123-45-67</a></p>
+        </div>
+    </footer>
+
+    <script>
+        'use strict';
+
+        /* =============================================================
+           Структура скрипта (принципы SOLID / KISS / DRY):
+           1) ДАННЫЕ — всё содержимое сайта лежит в массивах ниже: это единственный
+              источник правды. Новое блюдо, акция или отзыв = новый объект в массиве,
+              логику менять не нужно (OCP).
+           2) УТИЛИТЫ — маленькие функции, каждая решает одну задачу (SRP)
+              и переиспользуется всеми секциями (DRY).
+           3) СЕКЦИИ — у каждой секции своя функция инициализации (SRP).
+           4) БОНУСНАЯ ПРОГРАММА — отдельный модуль BONUS: правила начисления,
+              хранилище и отображение не смешаны с остальным кодом (SRP).
+           ============================================================= */
+
+        /* ===== 1. Данные ===== */
+        const MENU = [
+            { cat: 'coffee',   icon: '☕', name: 'Эспрессо',            desc: 'Классическая порция, зерно недели',     price: 180 },
+            { cat: 'coffee',   icon: '🥛', name: 'Капучино «Классик»',  desc: 'Мягкий, с плотной молочной пенкой',     price: 260 },
+            { cat: 'seasonal', icon: '🎃', name: 'Тыквенный латте',     desc: 'Тыквенное пюре, корица, осень',         price: 310 },
+            { cat: 'coffee',   icon: '🍫', name: 'Раф «Мокко»',         desc: 'Фирменный: шоколад, сливки, эспрессо',  price: 320 },
+            { cat: 'desserts', icon: '🍰', name: 'Баскский чизкейк',    desc: 'Карамельная корочка, кремовый центр',   price: 350 },
+            { cat: 'desserts', icon: '🥐', name: 'Круассан миндальный', desc: 'Из собственной пекарни, с франжипаном', price: 220 },
+        ];
+
+        const MENU_CATS = [
+            { id: 'all',      title: 'Всё меню' },
+            { id: 'coffee',   title: 'Кофе' },
+            { id: 'seasonal', title: 'Сезонное' },
+            { id: 'desserts', title: 'Десерты' },
+        ];
+
+        const NEWS = [
+            { tag: 'Ежедневно', title: 'Счастливые часы',
+              text: 'С 9:00 до 12:00 скидка 20% на весь кофе навынос. Утро начинается дешевле.' },
+            { tag: 'Постоянно', title: 'Бонусная программа',
+              text: '10% от каждой покупки возвращается бонусами — откройте карту в разделе «Бонусы».' },
+            { tag: 'Новость', title: 'Открыта веранда',
+              text: 'Летняя веранда на 12 мест работает ежедневно до 22:00. Столики у канала разлетаются к вечеру — бронируйте.' },
+        ];
+
+        const GALLERY = [
+            { cls: 'ph-1', icon: '☕', title: 'Барная стойка' },
+            { cls: 'ph-2', icon: '🎨', title: 'Латте-арт' },
+            { cls: 'ph-3', icon: '🪟', title: 'Зал у окна' },
+            { cls: 'ph-4', icon: '🌿', title: 'Летняя веранда' },
+            { cls: 'ph-5', icon: '🍰', title: 'Витрина десертов' },
+            { cls: 'ph-6', icon: '🔥', title: 'Обжарка' },
+        ];
+
+        const REVIEWS = [
+            { stars: '★★★★★', text: '«Лучший капучино в округе, и круассаны действительно как в Париже. Хожу каждое утро перед работой».',
+              name: 'Анна', note: 'живёт по соседству' },
+            { stars: '★★★★★', text: '«Тихо, розетки, быстрый Wi-Fi — работаю здесь по пятницам. Бариста помнят, какой кофе я люблю».',
+              name: 'Дмитрий', note: 'работает рядом' },
+            { stars: '★★★★☆', text: '«Забрели случайно во время прогулки по Петроградке. Раф „Мокко“ — объедение! Веранду бы побольше».',
+              name: 'Ольга', note: 'гостья города' },
+        ];
+
+        /* ===== 2. Утилиты ===== */
+        const $ = (selector) => document.querySelector(selector);
+
+        /** Создаёт элемент с классом и HTML-содержимым. */
+        function el(tag, className = '', html = '') {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            node.innerHTML = html;
+            return node;
+        }
+
+        /** Заполняет контейнер элементами — единый способ рендера для всех секций (DRY). */
+        function renderList(root, items, makeNode) {
+            root.replaceChildren(...items.map(makeNode));
+        }
+
+        /** Склонение существительных: plural(3, 'бонус', 'бонуса', 'бонусов') → 'бонуса'. */
+        function plural(n, one, few, many) {
+            const m10 = n % 10;
+            const m100 = n % 100;
+            if (m10 === 1 && m100 !== 11) return one;
+            if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+            return many;
+        }
+
+        /* ===== 3. Секции страницы ===== */
+
+        /* --- Меню и фильтры (SRP: этот блок отвечает только за меню) --- */
+        const catTitle = (id) => {
+            const cat = MENU_CATS.find((c) => c.id === id);
+            return cat ? cat.title : id;
+        };
+
+        function makeMenuCard(item) {
+            const card = el('article', 'card card-hover menu-card', `
+                <span class="menu-cat">${catTitle(item.cat)}</span>
+                <div class="cup-ico">${item.icon}</div>
+                <b>${item.name}</b>
+                <p>${item.desc}</p>
+                <span class="price">${item.price} ₽</span>
+            `);
+            card.dataset.cat = item.cat;
+            return card;
+        }
+
+        function initMenu() {
+            renderList($('#menuGrid'), MENU, makeMenuCard);
+
+            // Кнопки фильтра строятся из тех же данных, что и карточки (OCP):
+            // новая категория добавляется в MENU_CATS без правки логики.
+            const bar = $('#menuFilters');
+            renderList(bar, MENU_CATS, (cat) => {
+                const btn = el('button', 'filter-btn' + (cat.id === 'all' ? ' active' : ''), cat.title);
+                btn.type = 'button';
+                btn.dataset.filter = cat.id;
+                return btn;
+            });
+
+            const cards = document.querySelectorAll('.menu-card');
+            // Один делегированный обработчик на панель вместо обработчика на каждую кнопку (KISS)
+            bar.addEventListener('click', (event) => {
+                const btn = event.target.closest('.filter-btn');
+                if (!btn) return;
+                bar.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+                const filter = btn.dataset.filter;
+                cards.forEach((card) => card.classList.toggle(
+                    'hidden',
+                    filter !== 'all' && card.dataset.cat !== filter
+                ));
+            });
+        }
+
+        /* --- Акции, фото, отзывы (SRP: этот блок отвечает только за контент из данных) --- */
+        function makeNewsCard(item) {
+            return el('article', 'card card-hover news-card', `
+                <span class="date">${item.tag}</span>
+                <b>${item.title}</b>
+                <p>${item.text}</p>
+            `);
+        }
+
+        function makeGalleryTile(item) {
+            return el('div', `photo-tile ${item.cls}`, `
+                <span class="ph-emoji">${item.icon}</span>${item.title}<small>фото-заглушка</small>
+            `);
+        }
+
+        function makeReviewCard(item) {
+            return el('article', 'card card-cream review-card', `
+                <div class="stars">${item.stars}</div>
+                <p>${item.text}</p>
+                <div class="review-author">
+                    <div class="ava">${item.name[0]}</div>
+                    <div><b>${item.name}</b><span>${item.note}</span></div>
+                </div>
+            `);
+        }
+
+        function initContentSections() {
+            renderList($('#newsGrid'), NEWS, makeNewsCard);
+            renderList($('#galleryGrid'), GALLERY, makeGalleryTile);
+            renderList($('#reviewsGrid'), REVIEWS, makeReviewCard);
+        }
+
+        /* --- Форма брони (SRP: только отправка заявки) --- */
+        function initBookingForm() {
+            const form = $('#bookingForm');
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                $('#bookingSuccess').classList.add('show');
+                form.reset();
+            });
+        }
+
+        /* ===== 4. Бонусная программа (SRP: накопительные бонусы — отдельный модуль) =====
+           Правила: 10% от каждой покупки возвращается бонусами (1 бонус = 1 ₽).
+           Карта привязана к номеру телефона и хранится в localStorage,
+           поэтому бонусы накапливаются между перезагрузками страницы. */
+        const BONUS = {
+            rate: 0.1,
+            keyPrefix: 'mokkoBonus:',
+            account: null, // { phone, balance, purchases, history }
+
+            /* --- хранилище: детали localStorage спрятаны здесь (аналог DIP) --- */
+            storageKey(phone) { return this.keyPrefix + phone; },
+
+            load(phone) {
+                try { return JSON.parse(localStorage.getItem(this.storageKey(phone))); }
+                catch { return null; }
+            },
+
+            save() {
+                try { localStorage.setItem(this.storageKey(this.account.phone), JSON.stringify(this.account)); }
+                catch { /* нет доступа к localStorage — работаем в памяти */ }
+            },
+
+            /* --- операции: правила начисления и списания только здесь (SRP) --- */
+            open(rawPhone) {
+                const phone = String(rawPhone).replace(/\D/g, '');
+                if (phone.length < 10) {
+                    this.showMessage('Введите номер телефона — не короче 10 цифр', true);
+                    return;
+                }
+                this.account = this.load(phone) || { phone, balance: 0, purchases: 0, history: [] };
+                this.save();
+                $('#bonusPanel').hidden = false;
+                this.render();
+                this.showMessage(`Карта ${phone} открыта. Покупок по карте: ${this.account.purchases}.`);
+            },
+
+            accrue() {
+                if (!this.isCardOpen()) return;
+                const amount = Math.floor(Number($('#buyAmount').value));
+                if (!(amount > 0)) {
+                    this.showMessage('Укажите сумму покупки', true);
+                    return;
+                }
+                const bonus = Math.round(amount * this.rate);
+                this.account.balance += bonus;
+                this.account.purchases += 1;
+                this.addHistory(`+${bonus} б. — покупка на ${amount} ₽`);
+                this.save();
+                this.render();
+                this.showMessage(`Начислено ${bonus} ${plural(bonus, 'бонус', 'бонуса', 'бонусов')} за покупку ${amount} ₽. Баланс: ${this.account.balance}.`);
+            },
+
+            redeem() {
+                if (!this.isCardOpen()) return;
+                const amount = Math.floor(Number($('#redeemAmount').value));
+                if (!(amount > 0)) {
+                    this.showMessage('Укажите сумму списания', true);
+                    return;
+                }
+                if (amount > this.account.balance) {
+                    this.showMessage(`Недостаточно бонусов: на карте ${this.account.balance}.`, true);
+                    return;
+                }
+                this.account.balance -= amount;
+                this.addHistory(`−${amount} б. — оплата бонусами`);
+                this.save();
+                this.render();
+                this.showMessage(`Списано ${amount} ${plural(amount, 'бонус', 'бонуса', 'бонусов')}. Баланс: ${this.account.balance}.`);
+            },
+
+            isCardOpen() {
+                if (!this.account) {
+                    this.showMessage('Сначала откройте бонусную карту', true);
+                    return false;
+                }
+                return true;
+            },
+
+            addHistory(text) {
+                const op = { date: new Date().toLocaleDateString('ru-RU'), text };
+                this.account.history = [op, ...this.account.history].slice(0, 5);
+            },
+
+            /* --- отображение --- */
+            render() {
+                const { balance, purchases, history } = this.account;
+                $('#bonusBalance').textContent = balance;
+                $('#bonusUnit').textContent = plural(balance, 'бонус', 'бонуса', 'бонусов');
+                $('#bonusPurchases').textContent = purchases;
+                renderList($('#bonusHistory'), history, (op) => el('li', '', `${op.date} · ${op.text}`));
+            },
+
+            showMessage(text, isError = false) {
+                const box = $('#bonusMsg');
+                box.textContent = text;
+                box.classList.add('show');
+                box.classList.toggle('error', isError);
+            },
+        };
+
+        function initBonusProgram() {
+            $('#bonusOpenBtn').addEventListener('click', () => BONUS.open($('#bonusPhone').value));
+            $('#accrueBtn').addEventListener('click', () => BONUS.accrue());
+            $('#redeemBtn').addEventListener('click', () => BONUS.redeem());
+        }
+
+        /* ===== Точка входа ===== */
+        initContentSections();
+        initMenu();
+        initBookingForm();
+        initBonusProgram();
+    </script>
+
+</body>
+</html>
