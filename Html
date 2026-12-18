@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кофейня «Мокко» — свежая обжарка на Петроградской</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="header-inner container">
+            <a href="#hero" class="logo"><span class="cup">☕</span>Мокко</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#about">О кофейне</a></li>
+                    <li><a href="#menu">Меню</a></li>
+                    <li><a href="#bonus">Бонусы</a></li>
+                    <li><a href="#news">Акции</a></li>
+                    <li><a href="#gallery">Фото</a></li>
+                    <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+            <a href="#booking" class="btn btn-primary">Забронировать столик</a>
+        </div>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <span class="hero-badge">Кофейня на Петроградской · с 2021 года</span>
+            <h1>Кофе, вокруг которого <em>собираются люди</em></h1>
+            <p>Свежая обжарка малых российских ростеров, домашние десерты и тёплый свет
+               в двух минутах от метро «Петроградская».</p>
+            <div class="hero-actions">
+                <a href="#menu" class="btn btn-primary">Смотреть меню</a>
+                <a href="#booking" class="btn btn-light">Забронировать столик</a>
+            </div>
+            <div class="hero-strip">
+                <span>🔥 Обжарка каждую неделю</span>
+                <span>🕐 Пн–Пт с 7:30</span>
+                <span>📍 ул. Ленина, 12</span>
+                <span>🥐 Своя пекарня</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- О кофейне -->
+    <section id="about">
+        <div class="container">
+            <h2>О кофейне</h2>
+            <p class="section-sub">История, концепция и атмосфера</p>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p><b>История.</b> «Мокко» открылась в 2021 году, когда двое друзей-бариста
+                       решили, что их район заслуживает кофе уровня центра — без наценки за вид
+                       на набережную.</p>
+                    <p><b>Концепция.</b> Мы работаем только со спешиалти-зерном малых обжарщиков,
+                       обновляем сорт каждую неделю и варим на воде с выверенной минерализацией.
+                       Десерты печём сами — утром из печи выходят круассаны, вечером баскский
+                       чизкейк.</p>
+                    <p><b>Атмосфера.</b> Тёплый свет, винил на фоне, полки с настольными играми и
+                       розетки у каждого столика у окна — у нас удобно и встретиться с друзьями,
+                       и поработать пару часов.</p>
+                </div>
+                <div class="about-cards">
+                    <div class="about-card card card-hover">
+                        <div class="emoji">☕</div>
+                        <b>Спешиалти-зерно</b>
+                        <span>обжарка не старше 14 дней</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🥐</div>
+                        <b>Своя пекарня</b>
+                        <span>круассаны и чизкейки</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🎧</div>
+                        <b>Винил и игры</b>
+                        <span>полка настольных игр</span>
+                    </div>
+                    <div class="about-card card card-hover">
+                        <div class="emoji">🔌</div>
+                        <b>Место для работы</b>
+                        <span>розетки и быстрый Wi-Fi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Меню: карточки и фильтры рендерятся из данных MENU и MENU_CATS -->
+    <section id="menu">
+        <div class="container">
+            <h2>Меню</h2>
+            <p class="section-sub">Короткая карта — всё готовим каждый день</p>
+            <div class="menu-filters" id="menuFilters"></div>
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+    </section>
+
+    <!-- Бонусная программа -->
+    <section id="bonus">
+        <div class="container">
+            <h2>Бонусная программа</h2>
+            <p class="section-sub">Копите бонусы с каждой покупки и платите ими до половины счёта</p>
+            <div class="bonus-box">
+                <div>
+                    <p class="bonus-lead">Называйте номер телефона на кассе — бонусы начисляются
+                       автоматически и суммируются от покупки к покупке.</p>
+                    <ul class="bonus-rules">
+                        <li>💸 <b>10%</b> от суммы каждой покупки возвращается бонусами
+                            (1 бонус = 1 ₽)</li>
+                        <li>🧾 Бонусами можно оплатить до <b>50%</b> следующего заказа</li>
+                        <li>♾️ Бонусы не сгорают: чем чаще заходите, тем больше накопилось</li>
+                    </ul>
+                    <div class="bonus-auth">
+                        <input class="input" type="tel" id="bonusPhone" inputmode="numeric"
+                               placeholder="Номер телефона, например 89121234567">
+                        <button class="btn btn-primary" id="bonusOpenBtn" type="button">Открыть карту</button>
+                    </div>
+                </div>
+                <div class="bonus-panel" id="bonusPanel" hidden>
+                    <div class="bonus-balance">
+                        <span class="bonus-value" id="bonusBalance">0</span>
+                        <span class="bonus-unit" id="bonusUnit">бонусов</span>
+                    </div>
+                    <p class="bonus-stat">Покупок по карте: <b id="bonusPurchases">0</b></p>
+                    <div class="bonus-ops">
+                        <div class="bonus-op">
+                            <label for="buyAmount">Сумма новой покупки, ₽</label>
+                            <div class="bonus-op-row">
+                                <input class="input" type="number" id="buyAmount" min="1" step="10" value="300">
+                                <button class="btn btn-light" id="accrueBtn" type="button">Начислить бонусы</button>
+                            </div>
+                        </div>
+                        <div class="bonus-op">
+                            <label for="redeemAmount">Оплатить бонусами, ₽</label>
+                            <div class="bonus-op-row">
+                                <input class="input" type="number" id="redeemAmount" min="1" step="10" value="100">
+                                <button class="btn btn-light" id="redeemBtn" type="button">Списать бонусы</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notice" id="bonusMsg" role="status"></div>
+                    <p class="bonus-history-label">Последние операции</p>
+                    <ul class="bonus-history" id="bonusHistory"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Акции и новости: карточки рендерятся из данных NEWS -->
+    <section id="news">
+        <div class="container">
+            <h2>Акции и новости</h2>
+            <p class="section-sub">Что происходит в «Мокко» прямо сейчас</p>
+            <div class="news-grid" id="newsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Фото: плитки рендерятся из данных GALLERY -->
+    <section id="gallery">
+        <div class="container">
+            <h2>Фото</h2>
+            <p class="section-sub">Немного атмосферы — фотографии обновятся после профессиональной съёмки</p>
+            <div class="gallery" id="galleryGrid"></div>
+        </div>
+    </section>
+
+    <!-- Отзывы: карточки рендерятся из данных REVIEWS -->
+    <section id="reviews">
+        <div class="container">
+            <h2>Отзывы</h2>
+            <p class="section-sub">Гости о нас — из карт отзывов и мессенджеров</p>
+            <div class="reviews" id="reviewsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Бронирование -->
+    <section id="booking">
+        <div class="container">
+            <div class="booking">
+                <div>
+                    <h2>Забронировать столик</h2>
+                    <p class="lead">Оставьте заявку — перезвоним в течение 15 минут и подтвердим
+                       бронь. Или просто позвоните: <b>+7 (812) 123-45-67</b>.</p>
+                </div>
+                <form id="bookingForm" action="#" method="post">
+                    <div class="form-field">
+                        <input class="input" type="text" name="name" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-field">
+                        <input class="input" type="tel" name="phone" placeholder="Телефон" required>
+                    </div>
+                    <div class="form-field">
+                        <select class="input" name="guests">
+                            <option value="2">2 гостя</option>
+                            <option value="3">3 гостя</option>
+                            <option value="4">4 гостя</option>
+                            <option value="5+">5 и больше</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <input class="input" type="time" name="time" value="19:00" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить заявку</button>
+                    <div class="notice" id="bookingSuccess">
+                        ✅ Спасибо! Заявка принята — мы перезвоним в течение 15 минут
+                        для подтверждения брони.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contacts">
+        <div class="container">
+            <h2>Контакты</h2>
+            <p class="section-sub">Ждём вас каждый день</p>
+            <div class="contacts-grid">
+                <div class="contact-card card">
+                    <div class="emoji">📍</div>
+                    <b>Адрес</b>
+                    <span>Санкт-Петербург,<br>ул. Ленина, 12</span>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">🕐</div>
+                    <b>Часы работы</b>
+                    <span>Пн–Пт 7:30–22:00<br>Сб–Вс 9:00–23:00</span>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">📞</div>
+                    <b>Телефон</b>
+                    <a href="tel:+78121234567">+7 (812) 123-45-67</a>
+                </div>
+                <div class="contact-card card">
+                    <div class="emoji">💬</div>
+                    <b>Мы в сети</b>
+                    <span>Telegram: @mokko_coffee<br>ВКонтакте: /mokko.spb</span>
+                </div>
+            </div>
+            <div class="map-stub">Здесь будет интерактивная карта (2 минуты от м. «Петроградская»)</div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Кофейня «Мокко» · Санкт-Петербург, ул. Ленина, 12 ·
+               <a href="tel:+78121234567">+7 (812) 123-45-67</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
